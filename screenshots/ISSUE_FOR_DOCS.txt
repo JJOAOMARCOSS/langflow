@@ -1,0 +1,179 @@
+================================================================================
+GITHUB ISSUE - LANGFLOW PROJECT
+================================================================================
+
+Title: Add API Key Validation Utility Function
+
+--------------------------------------------------------------------------------
+PROBLEM
+--------------------------------------------------------------------------------
+
+API key validation is currently inconsistent across Langflow endpoints. The 
+validation logic is scattered throughout the codebase, leading to:
+
+• Inconsistent validation rules
+• Unclear error messages
+• Potential security vulnerabilities
+• Code duplication
+
+
+--------------------------------------------------------------------------------
+PROPOSED SOLUTION
+--------------------------------------------------------------------------------
+
+Create a centralized validation utility function validate_api_key() in:
+  📁 src/backend/base/langflow/services/auth/utils.py
+
+
+--------------------------------------------------------------------------------
+VALIDATION REQUIREMENTS
+--------------------------------------------------------------------------------
+
+The function must validate the following:
+
+1. Existence Check
+   ✓ API key must not be None
+   ✓ Raise InvalidAPIKeyError with message: "API key cannot be None"
+
+2. Non-Empty Check
+   ✓ API key must not be empty string
+   ✓ Raise InvalidAPIKeyError with message: "API key cannot be empty"
+
+3. Minimum Length Check
+   ✓ API key must be at least 32 characters
+   ✓ Use existing MINIMUM_KEY_LENGTH constant
+   ✓ Raise InvalidAPIKeyError with message: 
+     "API key must be at least 32 characters long"
+
+4. Hexadecimal Format Check
+   ✓ API key must contain only hex characters (0-9, a-f, A-F)
+   ✓ Raise InvalidAPIKeyError with message: 
+     "API key must contain only valid hexadecimal characters (0-9, a-f, A-F)"
+
+
+--------------------------------------------------------------------------------
+TEST COVERAGE (7 TEST CASES)
+--------------------------------------------------------------------------------
+
+Cycle 1: Non-empty Validation
+  • CT01: API key is None → Error
+  • CT02: API key is empty string → Error
+
+Cycle 2: Minimum Length Validation
+  • CT03: API key with 31 characters (below minimum) → Error
+  • CT04: API key with 32 characters (exactly minimum) → Pass
+  • CT05: API key with 64 characters (above minimum) → Pass
+
+Cycle 3: Hexadecimal Format Validation
+  • CT06: API key with invalid characters (g, z, !, @) → Error
+  • CT07: API key with valid hex characters → Pass
+
+
+--------------------------------------------------------------------------------
+IMPLEMENTATION
+--------------------------------------------------------------------------------
+
+Files to Create/Modify:
+
+1. Exception Class:
+   📁 src/backend/base/langflow/exceptions/auth.py
+   
+   class InvalidAPIKeyError(Exception):
+       """Raised when an API key is invalid or malformed."""
+       pass
+
+
+2. Validation Function:
+   📁 src/backend/base/langflow/services/auth/utils.py
+   
+   def validate_api_key(api_key: str | None) -> None:
+       """Validate API key format and existence.
+       
+       Args:
+           api_key: The API key string to validate
+       
+       Raises:
+           InvalidAPIKeyError: If the API key is invalid
+       """
+       # Implementation with all 4 validation checks
+
+
+3. Unit Tests:
+   📁 src/backend/tests/unit/services/auth/test_validate_api_key.py
+   
+   • 7 test cases covering all scenarios
+   • MC/DC (Modified Condition/Decision Coverage)
+   • 100% code coverage
+
+
+--------------------------------------------------------------------------------
+USAGE EXAMPLES
+--------------------------------------------------------------------------------
+
+Valid API Key:
+  >>> validate_api_key("abc123def456789012345678901234ab")
+  # No exception raised ✓
+
+Invalid - Too Short:
+  >>> validate_api_key("short")
+  InvalidAPIKeyError: API key must be at least 32 characters long
+
+Invalid - Wrong Format:
+  >>> validate_api_key("g" * 32)
+  InvalidAPIKeyError: API key must contain only valid hexadecimal characters
+
+Invalid - None:
+  >>> validate_api_key(None)
+  InvalidAPIKeyError: API key cannot be None
+
+
+--------------------------------------------------------------------------------
+ACCEPTANCE CRITERIA
+--------------------------------------------------------------------------------
+
+☐ Function validates API key is not None
+☐ Function validates API key is not empty
+☐ Function validates minimum length (32 characters)
+☐ Function validates hexadecimal format only
+☐ Function raises InvalidAPIKeyError with clear messages
+☐ All 7 test cases implemented and passing
+☐ 100% test coverage achieved
+☐ Documentation includes usage examples
+☐ Code follows Langflow coding standards
+☐ Follows TDD methodology (Red-Green-Refactor)
+
+
+--------------------------------------------------------------------------------
+SECURITY CONSIDERATIONS
+--------------------------------------------------------------------------------
+
+• Uses existing MINIMUM_KEY_LENGTH = 32 constant
+• Validates hexadecimal format for cryptographic compatibility
+• Provides clear error messages without exposing sensitive data
+• Follows fail-secure principle (rejects invalid keys by default)
+
+
+--------------------------------------------------------------------------------
+LABELS
+--------------------------------------------------------------------------------
+
+enhancement | security | backend | authentication | good-first-issue
+
+
+--------------------------------------------------------------------------------
+RELATED DOCUMENTATION
+--------------------------------------------------------------------------------
+
+• Contributing Guidelines
+  https://github.com/langflow-ai/langflow/blob/main/CONTRIBUTING.md
+
+• Component Testing Guide
+  https://github.com/langflow-ai/langflow/blob/main/docs/docs/Contributing/contributing-component-tests.mdx
+
+• Code of Conduct
+  https://github.com/langflow-ai/langflow/blob/main/CODE_OF_CONDUCT.md
+
+
+================================================================================
+END OF ISSUE
+================================================================================
